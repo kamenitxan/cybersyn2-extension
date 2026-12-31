@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.4.0
+Date: 2026-12-31
+  Features:
+    - The Unmatched column of the Inventory tab no longer shows items that are in stock in sufficient amount.
+---------------------------------------------------------------------------------------------------
 Version: 0.3.2
 Date: 2026-12-31
   Changes:

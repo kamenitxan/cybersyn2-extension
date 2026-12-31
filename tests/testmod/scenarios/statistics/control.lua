@@ -1,8 +1,10 @@
--- Automated test of the Statistics tab. Started by tests/run.ps1.
+-- Automated test of the mod. Started by tests/run.ps1.
 -- Any failed check raises an error, which makes Factorio exit with code 1.
 
 local PLAYER = 1
 local OUR_TAB = 6
+
+local stops, deliveries = {}, {}
 
 local function cs2(...) return remote.call("cs2-hooks", ...) end
 local function ext(...) return remote.call("extension-hooks", ...) end
@@ -46,7 +48,37 @@ local function check_visible_content(name)
 	check(name .. " tab has content", #tab.content.children > 0, true)
 end
 
-local stops, deliveries = {}, {}
+---Buttons of the Unmatched column
+---@param only_visible boolean
+local function unmatched_items(only_visible)
+	local function find(element)
+		for _, child in pairs(element.children) do
+			local header = child.children[1]
+			local label = header and header.children[1]
+			local caption = label and label.type == "label" and label.caption
+			if type(caption) == "table" and caption[1] == "cybersyn2-manager.unmatched" then
+				return child.children[2].children[1]
+			end
+			local found = find(child)
+			if found then return found end
+		end
+	end
+	local names = {}
+	for _, button in pairs(find(tab_state().pane.tabs[1].content).children) do
+		if button.visible or not only_visible then
+			names[#names + 1] = button.elem_value.name
+		end
+	end
+	table.sort(names)
+	return table.concat(names, " ")
+end
+
+local function set_order(stop, stock, order)
+	order.networks = order.networks or { ["signal-A"] = 1 }
+	cs2("set_order", stops[stop].id, stock, order)
+end
+
+local NO_PROVIDER = 2
 
 local steps = {
 	-- The first sync finds no deliveries, the next one comes a minute later.
@@ -221,6 +253,77 @@ local steps = {
 			check("restarted delivery id", id, i)
 			if i < 3 then cs2("finish_delivery", id, "completed") end
 		end
+	end },
+	{ 5000, function()
+		cs2("open_manager", PLAYER)
+		select_tab(1)
+		-- Too little stone, no copper or coal. Steel is not needed.
+		set_order(1, { ["iron-plate"] = 500, stone = 50 }, {
+			provides = { ["iron-plate"] = 500, stone = 50 },
+		})
+		set_order(2, { ["iron-plate"] = 90, ["steel-plate"] = 500 }, {
+			requests = {
+				["iron-plate"] = 100,
+				["copper-plate"] = 100,
+				stone = 100,
+				coal = 100,
+				["steel-plate"] = 100,
+			},
+			item_mode = "and",
+			status = NO_PROVIDER,
+		})
+	end },
+	{ 5200, function()
+		check(
+			"Cybersyn lists all items it is short of",
+			unmatched_items(false),
+			"coal copper-plate iron-plate stone"
+		)
+		check(
+			"only unavailable items are visible",
+			unmatched_items(true),
+			"coal copper-plate stone"
+		)
+		-- Same amount as requested, but reserved for another network
+		set_order(1, { ["iron-plate"] = 500, coal = 100 }, {
+			provides = { ["iron-plate"] = 500, coal = 100 },
+			networks = { ["signal-A"] = 2 },
+		})
+	end },
+	{ 5400, function()
+		check(
+			"stock of another network does not count",
+			unmatched_items(true),
+			"coal copper-plate iron-plate stone"
+		)
+		set_order(1, { ["iron-plate"] = 500, coal = 100 }, {
+			provides = { ["iron-plate"] = 500, coal = 100 },
+		})
+	end },
+	{ 5600, function()
+		check("hidden items follow the stock", unmatched_items(true), "copper-plate stone")
+		-- Cybersyn reuses the buttons of hidden items.
+		set_order(2, {}, {
+			requests = { wood = 10, ["steel-plate"] = 10, ["iron-plate"] = 10 },
+			item_mode = "and",
+			status = NO_PROVIDER,
+		})
+	end },
+	{ 5800, function()
+		check("reused buttons are visible", unmatched_items(true), "steel-plate wood")
+		set_order(1, { ["steel-plate|uncommon"] = 50 }, {
+			provides = { ["steel-plate|uncommon"] = 50 },
+		})
+		set_order(2, {}, {
+			requests = { ["steel-plate"] = 10 },
+			quality_spread = { uncommon = true },
+			item_mode = "and",
+			status = NO_PROVIDER,
+		})
+	end },
+	{ 6000, function()
+		check("other requested qualities count", unmatched_items(true), "")
+		game.players[PLAYER].gui.screen["Cybersyn2Manager"].destroy()
 	end },
 	{ 8500, function()
 		local tracker = ext("tracker")

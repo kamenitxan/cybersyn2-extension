@@ -8,12 +8,14 @@
 -- So the selection has to be restored too, whichever tab it was.
 
 local tracker = require("scripts.tracker")
+local unmatched = require("scripts.unmatched")
 
 local gui = {}
 
 gui.REFRESH_INTERVAL = 120
 
 local MANAGER_NAME = "Cybersyn2Manager"
+local INVENTORY_TAB = 1
 local MAX_ROWS = 50
 local WIDTH_RANK = 32
 local WIDTH_MAP = 48
@@ -270,6 +272,15 @@ local function attach(player)
 	if selected then refresh(player.index) end
 end
 
+---@param state PlayerGui?
+---@return LuaGuiElement? content Content of the Inventory tab if it is selected.
+local function get_inventory_content(state)
+	if state and state.index == INVENTORY_TAB and state.pane.valid then
+		local tab = state.pane.tabs[INVENTORY_TAB]
+		return tab and tab.content
+	end
+end
+
 ---Rebuild open tabs, which may have been created by another version of the mod.
 function gui.rebuild()
 	for player_index, state in pairs(storage.gui) do
@@ -284,11 +295,25 @@ function gui.on_opened(event)
 	local element = event.element
 	if element and element.valid and element.name == MANAGER_NAME then
 		attach(game.get_player(event.player_index) --[[@as LuaPlayer]])
+		local content = get_inventory_content(storage.gui[event.player_index])
+		if content then
+			unmatched.update()
+			unmatched.apply(content)
+		end
 	end
 end
 
 ---@param event EventData.on_object_destroyed
 function gui.on_object_destroyed(event)
+	if event.type == defines.target_type.render_object then
+		-- Cybersyn redraws its windows when a dummy render object is destroyed.
+		-- It gets this event before us, so its windows are up to date now.
+		for _, state in pairs(storage.gui) do
+			local content = get_inventory_content(state)
+			if content then unmatched.apply(content) end
+		end
+		return
+	end
 	local player_index = storage.tab_registrations[event.registration_number]
 	if not player_index then return end
 	storage.tab_registrations[event.registration_number] = nil
@@ -303,7 +328,12 @@ function gui.on_selected_tab_changed(event)
 	state.index = state.pane.selected_tab_index
 	local selected = state.pane.tabs[state.index]
 	state.selected = selected ~= nil and selected.tab == state.tab
-	if state.selected then refresh(event.player_index) end
+	if state.selected then
+		refresh(event.player_index)
+	elseif state.index == INVENTORY_TAB then
+		-- Applied once Cybersyn has drawn the tab.
+		unmatched.update()
+	end
 end
 
 ---@param event EventData.on_gui_selection_state_changed
@@ -325,11 +355,20 @@ function gui.on_click(event)
 end
 
 function gui.on_refresh()
+	local updated = false
 	for _, player in pairs(game.connected_players) do
 		-- Also covers windows opened before this mod was added to the save.
 		attach(player)
 		local state = storage.gui[player.index]
 		if state and state.selected then refresh(player.index) end
+		local content = get_inventory_content(state)
+		if content then
+			if not updated then
+				unmatched.update()
+				updated = true
+			end
+			unmatched.apply(content)
+		end
 	end
 end
 

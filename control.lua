@@ -2,9 +2,11 @@
 
 local gui = require("scripts.gui")
 local tracker = require("scripts.tracker")
+local unmatched = require("scripts.unmatched")
 
 local function init()
 	tracker.init()
+	unmatched.init()
 	gui.init()
 end
 

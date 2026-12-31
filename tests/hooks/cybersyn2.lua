@@ -21,6 +21,19 @@ do
 			delivery.state = state
 			delivery.state_tick = game.tick
 		end,
+		-- Give a stop an inventory and one order, and redraw the Inventory tab.
+		set_order = function(stop_id, stock, fields)
+			local stop = storage.nodes[stop_id]
+			local inventory = stop:get_inventory()
+			local order = cs2.Order:new(inventory, stop_id, "primary", 0, "red")
+			for key, value in pairs(fields) do
+				order[key] = value
+			end
+			stop.is_producer = next(order.provides) ~= nil
+			inventory.inventory = stock
+			inventory.orders = { order }
+			events.raise("cs2.node_inventory_rebuilt", stop, inventory)
+		end,
 		restart = function()
 			cs2.shutdown(true)
 			cs2.restart()
