@@ -1,0 +1,2 @@
+-- Runtime script of Cybersyn 2 Extension.
+-- Intentionally empty: the mod has no features yet.
