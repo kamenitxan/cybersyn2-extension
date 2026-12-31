@@ -1,4 +1,26 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.3.2
+Date: 2026-12-31
+  Changes:
+    - After an update from a version that did not count items, items are filled in from the deliveries of roughly the last 15 minutes.
+  Bugfixes:
+    - Fixed that the Nodes, Deliveries, Vehicles and Threads tabs of the manager window still did not open.
+---------------------------------------------------------------------------------------------------
+Version: 0.3.1
+Date: 2026-12-31
+  Bugfixes:
+    - Fixed that only the Inventory and Statistics tabs of the manager window could be used.
+---------------------------------------------------------------------------------------------------
+Version: 0.3.0
+Date: 2026-12-31
+  Features:
+    - The Statistics tab shows how many times each item was delivered to each station.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.0
+Date: 2026-12-31
+  Features:
+    - Added a Statistics tab to the Cybersyn 2 manager window with a ranking of stations by received deliveries.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.0
 Date: 2026-12-31
   Info:

@@ -1,0 +1,8 @@
+{
+  "name": "cybersyn2-extension-test",
+  "version": "0.0.1",
+  "title": "Cybersyn 2 Extension tests",
+  "author": "Kamenitxan",
+  "factorio_version": "2.1",
+  "dependencies": ["base", "cybersyn2-extension"]
+}

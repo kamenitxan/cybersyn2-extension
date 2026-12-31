@@ -1,9 +1,9 @@
 {
   "name": "cybersyn2-extension",
-  "version": "0.1.0",
+  "version": "0.3.2",
   "title": "Cybersyn 2 Extension",
   "author": "Kamenitxan",
   "factorio_version": "2.1",
   "dependencies": ["base >= 2.1.12", "cybersyn2 >= 0.6.3"],
-  "description": "An extension for Cybersyn 2. It does not add any features yet."
+  "description": "Adds a Statistics tab to the Cybersyn 2 manager window. It ranks stations by the number of deliveries they receive."
 }
