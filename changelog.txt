@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.5.0
+Date: 2027-01-01
+  Features:
+    - The Unmatched column no longer shows requests of the reservation type "Dump". This can be turned off in the mod settings (per player).
+---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-12-31
   Features:

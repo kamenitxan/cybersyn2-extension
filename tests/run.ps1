@@ -43,7 +43,7 @@ try {
 	Expand-Archive $cs2 "$work\unpacked"
 	Move-Item (Get-ChildItem "$work\unpacked" -Directory)[0] "$mods\cybersyn2"
 	$extension = New-Item -ItemType Directory "$mods\cybersyn2-extension"
-	foreach ($item in 'control.lua', 'info.json', 'locale', 'scripts') {
+	foreach ($item in 'control.lua', 'info.json', 'locale', 'scripts', 'settings.lua') {
 		Copy-Item "$repo\$item" $extension -Recurse
 	}
 	Copy-Item "$PSScriptRoot\testmod" "$mods\cybersyn2-extension-test" -Recurse

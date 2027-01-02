@@ -323,6 +323,30 @@ local steps = {
 	end },
 	{ 6000, function()
 		check("other requested qualities count", unmatched_items(true), "")
+		set_order(1, {}, {
+			requests = { wood = 10, coal = 10 },
+			item_mode = "and",
+			reservation_type = "dump",
+			status = NO_PROVIDER,
+		})
+		set_order(2, {}, {
+			requests = { wood = 10, stone = 10 },
+			item_mode = "and",
+			reservation_type = "none",
+			status = NO_PROVIDER,
+		})
+	end },
+	{ 6200, function()
+		check("Cybersyn lists dump requests", unmatched_items(false), "coal stone wood")
+		check("dump requests are hidden", unmatched_items(true), "stone wood")
+		ext("set_hide_dump", PLAYER, false)
+	end },
+	{ 6400, function()
+		check("dump requests can be shown", unmatched_items(true), "coal stone wood")
+		ext("set_hide_dump", PLAYER, true)
+	end },
+	{ 6600, function()
+		check("dump requests can be hidden again", unmatched_items(true), "stone wood")
 		game.players[PLAYER].gui.screen["Cybersyn2Manager"].destroy()
 	end },
 	{ 8500, function()

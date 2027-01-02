@@ -33,6 +33,10 @@ remote.add_interface("extension-hooks", {
 		}
 	end,
 	tracker = function() return storage.tracker end,
+	set_hide_dump = function(player_index, value)
+		settings.get_player_settings(player_index)["cybersyn2-extension-hide-dump-requests"] =
+			{ value = value }
+	end,
 	-- Pretend that items were counted before the oldest remembered delivery.
 	set_item_times = function(unit_number, key, times)
 		storage.tracker.item_totals[unit_number][key].times = times

@@ -4,14 +4,17 @@
 -- short of, even those that are in stock. For example, an item that is only a bit
 -- below its requested amount is listed, although it is merely waiting until a
 -- whole delivery is needed. This hides items whose stock covers the shortage.
+-- Each player can also choose to hide requests of the reservation type "Dump".
 
 local unmatched = {}
 
 local STATUS_NO_PROVIDER = 2
+local HIDE_DUMP_SETTING = "cybersyn2-extension-hide-dump-requests"
 
 ---@class UnmatchedOrder
 ---@field topology integer
 ---@field networks table<string, integer>
+---@field is_dump boolean Is it a request of the reservation type "Dump"
 ---@field items table<string, boolean> Is the shortage covered, by signal key
 
 function unmatched.init()
@@ -141,6 +144,7 @@ function unmatched.update()
 					result[#result + 1] = {
 						topology = topology,
 						networks = order.networks or {},
+						is_dump = order.reservation_type == "dump",
 						items = items,
 					}
 				end
@@ -208,11 +212,15 @@ end
 ---Hide items that are in stock and show the others.
 ---Must run after each redraw, because Cybersyn reuses the buttons.
 ---@param content LuaGuiElement Content of the Inventory tab
-function unmatched.apply(content)
+---@param player_index integer
+function unmatched.apply(content, player_index)
 	local slots = find_slots(content)
 	if not slots then return end
 	local topology, network = get_filters(content)
-	-- An item is hidden only if no listed station lacks it.
+	local hide_dump =
+		settings.get_player_settings(player_index)[HIDE_DUMP_SETTING].value
+	-- An item is hidden only if no listed station lacks it. Dump requests do not
+	-- count as lacking anything if the player hides them.
 	local hidden = {}
 	for _, order in pairs(storage.unmatched_orders) do
 		if
@@ -220,7 +228,8 @@ function unmatched.apply(content)
 			and (not network or order.networks[network])
 		then
 			for key, covered in pairs(order.items) do
-				hidden[key] = covered and hidden[key] ~= false
+				hidden[key] = (covered or (hide_dump and order.is_dump))
+					and hidden[key] ~= false
 			end
 		end
 	end

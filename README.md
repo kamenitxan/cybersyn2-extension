@@ -22,8 +22,11 @@ When no provider can serve a request, Cybersyn 2 lists every item the station is
 
 - An item stays visible if there is some stock, but less than the station needs.
 - If several stations request an item, it stays visible as long as at least one of them cannot get it.
+- Requests with the reservation type **Dump** are not shown, because such stations only take what is left over. An item that an ordinary station is missing too stays visible, and its number still includes the dump requests.
 - A hidden item can still be waiting, for example until the station needs enough of it for a whole delivery.
 - Only the display changes, not how Cybersyn 2 plans deliveries.
+
+To show Dump requests again, turn off *Hide "Dump" requests in the Unmatched column* in Settings > Mod settings > Per player. Every player has their own choice, and it takes effect within 2 seconds.
 
 ## Requirements
 

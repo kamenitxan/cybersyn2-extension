@@ -298,7 +298,7 @@ function gui.on_opened(event)
 		local content = get_inventory_content(storage.gui[event.player_index])
 		if content then
 			unmatched.update()
-			unmatched.apply(content)
+			unmatched.apply(content, event.player_index)
 		end
 	end
 end
@@ -308,9 +308,9 @@ function gui.on_object_destroyed(event)
 	if event.type == defines.target_type.render_object then
 		-- Cybersyn redraws its windows when a dummy render object is destroyed.
 		-- It gets this event before us, so its windows are up to date now.
-		for _, state in pairs(storage.gui) do
+		for player_index, state in pairs(storage.gui) do
 			local content = get_inventory_content(state)
-			if content then unmatched.apply(content) end
+			if content then unmatched.apply(content, player_index) end
 		end
 		return
 	end
@@ -367,7 +367,7 @@ function gui.on_refresh()
 				unmatched.update()
 				updated = true
 			end
-			unmatched.apply(content)
+			unmatched.apply(content, player.index)
 		end
 	end
 end
